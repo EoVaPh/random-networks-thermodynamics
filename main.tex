@@ -1,0 +1,1309 @@
+% Adapted from the Overleaf "RevTeX 4.2 Template and Sample":
+% https://www.overleaf.com/latex/templates/revtex-4-dot-2-template-and-sample/yydsrzvrqrzs
+\documentclass[aps,pre,reprint,superscriptaddress,amsmath,amssymb,longbibliography,fleqn,floatfix]{revtex4-2}
+
+\usepackage{graphicx}
+\usepackage{dcolumn}
+\usepackage{bm}
+\usepackage{array}
+
+\graphicspath{{figures/}}
+
+\newcommand{\E}{\mathrm{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\pair}[1]{\left\langle #1\right\rangle}
+\newcommand{\runin}[1]{\par\medskip\noindent\textbf{#1.}\hspace{0.5em}}
+\newcommand{\meanse}[2]{{\begin{tabular}[c]{@{}c@{}}#1\\[-1pt]$\pm #2$\end{tabular}}}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\setlength{\mathindent}{0pt}
+
+\begin{document}
+
+\title{Thermodynamics of random networks of finite size as multicomponent
+gases: chemical potentials and degree distributions}
+
+\author{Egor O. Vasilenko}
+\affiliation{Center for Bio- and Medical Technologies, 30 Bld. 1 Bolshoy Boulevard, Moscow 121205, Russia}
+\affiliation{Research Institute for Systems Biology and Medicine (RISBM), 18 Nauchnyi Proezd, Moscow 117246, Russia}
+\date{December 2026}
+
+\begin{abstract}
+Random networks with several node types describe systems ranging from mixtures
+of molecules and cell populations to ecological guilds and social groups.
+Their links are binary degrees of freedom whose energies depend on the types
+of the two endpoints, while the number of nodes of each type is fixed. I
+develop an exact thermodynamic description of such networks at finite \(N\).
+The partition function factorizes over blocks of species pairs: at the level
+of links the model is an ideal Fermi gas, while at the level of nodes it is
+a multicomponent nonideal lattice gas with conserved species populations. I
+derive the entropy, energy, chemical potentials, the free energy of
+inserting one node, and exact degree laws. Quenched species labels are
+distinguished from an annealed composition with mixing entropy. The
+canonical and fixed edge ensembles are compared, including their binomial,
+hypergeometric, and sparse Poisson limits. Monte Carlo simulations confirm
+the results and use the same ensemble to compare several structural
+representations: normalized Laplacian spectra, species modularity,
+Ruelle--Bowen walks, branching thresholds, and the giant component. For
+positive interaction energies, cooling can fragment an initially dense graph
+because link entropy stabilizes it at high temperature; this is the analogue
+of entropy driven association on heating. A matrix with all entries negative
+remains dense at every positive temperature, so its giant component never
+disappears; attractive bonds alone do not produce the thinning transition.
+The finite \(N\) baseline connects network thermodynamics with chemical
+solutions, biological organization, and collective behavior in social
+systems.\end{abstract}
+
+\maketitle
+
+\section*{Introduction}
+
+% Introduction, paragraph 1: brief history and scope of network thermodynamics.
+Statistical thermodynamics is now a standard framework for random networks.
+Its graph formulation grew from the principle of maximal entropy~\cite{jaynes1957}
+and the construction of exponential random graphs~\cite{park2004}, in which a
+graph Hamiltonian fixes the Boltzmann weight and derivatives of the free
+energy give the averages. For independent edges, with occupancy variables
+\(\sigma_{ij}\in\{0,1\}\) and pair interactions \(Q_{ij}\), the partition
+function factorizes and the edge probability is
+\(p_{ij}=[1+e^{Q_{ij}}]^{-1}\); vertex pairs act as states of a single particle and
+edges as particles of an ideal Fermi gas. A second line took the degree
+distribution as the thermodynamic variable and developed ensembles of maximal entropy with prescribed degrees or other structural constraints
+\cite{raine2003,raine2006,bianconi2009}. Analogies with quantum gases predicted
+condensation of Bose--Einstein type in growing networks and networks without a characteristic degree scale
+as a degenerate ground state \cite{bianconi2001,minnhagen2007}. Thermodynamic
+formalisms were also built for trees with optimal channels, branched clusters that assemble spontaneously, community partitions, path ensembles and walker
+centrality, spectral properties of a single graph, and optimal transport
+networks \cite{rinaldo1996,zilman2002,massen2006,delvenne2011,hartonen2012,
+ye2015,porporato2026}. These approaches predicted compositional demixing,
+modularity transitions, selection at zero temperature, and percolation
+thresholds, although their microstates, Hamiltonians, and conjugate fields
+differ. The corresponding ensembles of maximal entropy were used to model and
+reconstruct social, biological, and neural or brain networks
+\cite{cimini2019}, and were extended to weighted networks, networks with interactions of higher order,
+networks with temporal variation, and networks with interactions on links
+\cite{gabrielli2019,courtney2016,wegner2021,bianconi2022,paton2022,coon2018,
+ghavasieh2020,barucca2026,catanzaro2026}. Finite $N$ and fixed composition are
+important in practice: interactions between cells occur in networks with fixed populations of
+cell types, and ecological networks conserve guild sizes. Formulas for the thermodynamic limit leave unresolved the resulting fluctuations at finite \(N\) in chemical
+potentials and degrees, which motivates their explicit treatment here.
+
+% Introduction, paragraph 2: the problem and the gas/solution analogy.
+I considered \(N\) nodes belonging to \(K\) species with fixed populations
+\(N_1,\ldots,N_K\) and interaction energies specific to each species pair
+\(\epsilon_{ab}=\epsilon_{ba}\). The populations are quenched, whereas every
+allowed link is a binary degree of freedom fluctuating in the canonical Gibbs
+ensemble; the total number of links fluctuates. This is the network
+counterpart of a mixture of \(K\) gases or, on a lattice, a multicomponent
+solution. The nodes are the particles of the gas, with species labels denoting the
+components; the populations are the fixed particle numbers. If particles
+move, meet, and interact with strengths that depend on species, the links are the
+fluctuating interaction bonds. The graph ensemble replaces the
+detailed trajectories by an instantaneous configuration. Equivalently, the
+model is the ensemble in which the interaction is constant in each block and edges are independent, with
+\(Q_{ij}=\beta\epsilon(s_i,s_j)\), a stochastic block model with \(K\) blocks~\cite{holland1983,karrer2011}. In the variables for edge occupation its
+Hamiltonian is linear, so it is an ideal noninteracting Fermi gas on the
+states of possible links; the nonideal aspect of the gas analogy belongs to
+the reading at the level of nodes, where links carry energies that depend on species. The problem
+is to obtain exact thermodynamics at finite \(N\) for arbitrary \(K\) and
+interaction matrix, without invoking a mean field or a thermodynamic limit.
+
+% Introduction, paragraph 3: how it is solved and what is obtained.
+The general class with independent edges is known~\cite{park2004}, its blockmodel
+entropies have been discussed~\cite{peixoto2012}, the multitype percolation
+criterion is standard~\cite{bollobas2007}, and the related
+questions of ensemble equivalence and modularity have been
+analyzed~\cite{squartini2015,newman2016}. These works established the
+structure of the problem in the thermodynamic limit and across ensembles, but left open a
+treatment at finite \(N\) and fixed composition for arbitrary \(K\) that
+combines the entropy and chemical potentials of each species with exact
+costs of inserting one particle, degree laws, and ensemble comparisons. I provided that
+treatment here. I obtained for arbitrary \(K\) the exact partition function,
+free energy, entropy, energy,
+species chemical potentials, and their exact relation for inserting one particle. I
+derived the distinction between fixed species labels and a fluctuating
+composition and the full degree generating function: the degree of a vertex is a convolution of binomial
+variables, which becomes Poisson only in the sparse limit, whereas the
+ensemble with a fixed number of edges gives a hypergeometric degree law. I validated
+these formulas by Monte Carlo simulation for compositions ranging from
+balanced to strongly minority dominated, including thermodynamic integration
+and scaling with system size. I then passed the same sampled graphs through four structural
+representations: eigenmodes of normalized Laplacians, the species partition and
+the modularity of its partition space, the Ruelle--Bowen walk and its centrality based on entropy rank, and the criterion for connected components at finite \(N\). Along one
+$\beta$ scan the spectral entropy varied weakly, species modularity had a
+maximum at intermediate \(\beta\), the path entropy rate followed component
+fragmentation, and the giant component disappeared at a topological threshold at finite \(N\).
+
+\section*{Thermodynamic treatment}
+
+Let the vertex set $V$ be partitioned into $K$ disjoint species
+$V_1,\ldots,V_K$, with $|V_a|=N_a$, $N=\sum_aN_a$, and
+$\mathbf N=(N_1,\ldots,N_K)$. For a pair of species $a,b$ define the number of
+allowed vertex pairs
+\begin{equation}
+  M_{ab}=
+  \begin{cases}
+    \dfrac{N_a(N_a-1)}{2}, & a=b,\\[0.4em]
+    N_aN_b, & a<b.
+  \end{cases}
+  \label{eq:Mab}
+\end{equation}
+For $a>b$ I used the symmetric continuation $M_{ab}=M_{ba}=N_aN_b$.
+The $M_{ab}$ possible pairs form the $(a,b)$ block for the species pair. Let $L_{ab}$
+be the number of occupied pairs in this block, with $L_{ab}=L_{ba}$ and
+$L_{aa}$ counting edges inside species $a$. The collection $\{L_{ab}\}$ is
+called the block occupancy. For a graph $G$, the interaction energy is
+\begin{equation}
+  U(G)=\sum_{1\le a\le b\le K}\epsilon_{ab}L_{ab},
+  \qquad \epsilon_{ab}=\epsilon_{ba},
+  \label{eq:energy}
+\end{equation}
+where \(\epsilon_{ab}\) is the energy of an occupied \((a,b)\) pair.
+Only unordered species pairs appear in Eq.~\eqref{eq:energy}; a double sum over
+all $i,j$ would count every edge between different species twice (and would require a
+separate convention for diagonal terms).
+
+At fixed block occupancies \(\{L_{ab}\}\), the number of distinct simple
+graphs realizing them is
+\begin{equation}
+  \Omega(\{L_{ab}\})=
+  \prod_{a=1}^K\binom{M_{aa}}{L_{aa}}
+  \prod_{1\le a<b\le K}\binom{M_{ab}}{L_{ab}},
+  \label{eq:degeneracy}
+\end{equation}
+where the binomial factors count the choices of occupied pairs in each block.
+All these graphs have the same energy. The microcanonical entropy at fixed
+energy is therefore
+\begin{equation}
+  S_{\rm mic}(U,\mathbf N)=
+  \ln\!\!\sum_{\{L_{ab}\}}\!
+  \delta\!\left(U-\sum_{a\le b}\epsilon_{ab}L_{ab}\right)
+  \,\Omega(\{L_{ab}\}).
+  \label{eq:microentropy}
+\end{equation}
+Figure~\ref{fig:model-schematic} summarizes the construction below.
+Here $\delta(x)$ is the Kronecker delta (and $\delta_{ab}$ its form with two indices): the sum retains only those block occupancies whose energy equals $U$
+exactly. When no simple graph has energy $U$, the sum is empty and $S_{\rm mic}=-\infty$.
+When $\epsilon_{ab}=\epsilon$ for all species pairs, $U=\epsilon L$, and
+summing Eq.~\eqref{eq:degeneracy} over all block occupancies with total
+$L=\sum_{a\le b}L_{ab}$ gives the total degeneracy $\binom{M}{L}$, where
+$M=(N^2-N)/2$. Then $S_{\rm mic}=\ln\binom{M}{L}$, the entropy of the
+uniform $G(N,L)$ ensemble discussed in Ref.~\cite{bianconi2009}. In that
+special case the energy is independent of the species labels and the degree law is the same for every species.
+
+\begin{figure*}[!t]
+  \centering
+  \textbf{Positive energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{fig_model_schematic.pdf}\\[4pt]
+  \textbf{Negative energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{figures_negative/fig_model_schematic.pdf}
+  \caption{Construction of the graph ensemble with fixed species populations. The upper row uses the positive energies \((5,7,6)\); the lower row uses the negative energies \((-0.1,-0.3,-0.2)\). Panels (a)--(d) have the same meaning in both rows: (a) fixed populations, (b) pair blocks and interaction matrix, (c) independent link occupations, and (d) one sampled graph at \(N_A=6\), \(N_B=4\), and \(\beta=0.4\).}
+  \label{fig:model-schematic}\label{fig:model-schematic-neg}
+\end{figure*}
+
+\runin{Distribution of maximal entropy is an exponential random graph}
+Let \(P(G)\) be a normalized probability distribution on the set of simple
+graphs, with Gibbs--Shannon entropy
+\begin{equation}
+  S\{P\}=-\sum_G P(G)\ln P(G).
+  \label{eq:shannon}
+\end{equation}
+Maximizing this functional subject to the normalization
+\(\sum_G P(G)=1\) and the constraint on the mean energy
+\(\sum_G P(G)U(G)=U\) yields the Gibbs distribution
+\begin{equation}
+  P_\beta(G)=\frac{e^{-\beta U(G)}}{Z(\beta,\mathbf N)},
+  \label{eq:gibbs}
+\end{equation}
+where \(Z(\beta,\mathbf N)\) is the partition function and \(\beta\) is the
+Lagrange multiplier conjugate to the mean energy. The multiplier is fixed by
+the constraint, and the constrained maximum is the unique distribution
+\eqref{eq:gibbs}; the same principle of maximal entropy underlies the
+construction of random graphs of Ref.~\cite{park2004}. If \(U\) is held exactly, Eq.~\eqref{eq:microentropy} applies. If only its mean is fixed, Eq.~\eqref{eq:gibbs} is the corresponding temperature ensemble. The two
+agree at the saddle point when the number of independent edge degrees of
+freedom is large.
+
+\runin{Partition function and temperature ensemble}
+Let $\sigma_{ij}\in\{0,1\}$ denote the adjacency indicator of the unordered
+pair of vertices $i<j$. Substituting Eq.~\eqref{eq:energy} into the partition
+function, the binary pair variables enter linearly and the sum factorizes:
+\begin{align}
+& Z(\beta,\mathbf N)
+  =\sum_{\{\sigma_{ij}\}}
+    \exp\!\left[-\beta\sum_{a\le b}\epsilon_{ab}L_{ab}\right] \notag\\
+& =\prod_{1\le a\le b\le K}
+    \left(1+e^{-\beta\epsilon_{ab}}\right)^{M_{ab}} .
+  \label{eq:Z}
+\end{align}
+Equivalently, if $\ell_{ab}=\ln(1+e^{-\beta\epsilon_{ab}})$, then
+\begin{align}
+& \Phi(\beta,\mathbf N)
+  =-\ln Z
+   =-\sum_{a=1}^K M_{aa}\ell_{aa}
+    -\sum_{1\le a<b\le K}M_{ab}\ell_{ab},\notag\\
+& F=-T\ln Z=\frac{\Phi}{\beta}.
+  \label{eq:Phi}
+\end{align}
+Here $F$ is the Helmholtz free energy and $\Phi=\beta F$ is dimensionless.
+Using $F$ and $-\ln Z$ interchangeably without the factor $\beta$ shifts the
+temperature relation.
+
+An edge of type $a,b$ is present with probability
+\begin{equation}
+  p_{ab}=\frac{1}{1+e^{\beta\epsilon_{ab}}},
+  \label{eq:p}
+\end{equation}
+independently of all other pairs. Consequently
+$\langle L_{ab}\rangle=M_{ab}p_{ab}$ and
+\begin{align}
+& \langle U\rangle
+  =\frac{\partial\Phi}{\partial\beta}
+    =\sum_{a\le b}M_{ab}\epsilon_{ab}p_{ab},
+  \label{eq:U}\\
+& \Var(U)
+  =-\frac{\partial^2\Phi}{\partial\beta^2}
+    =\frac{\partial^2\ln Z}{\partial\beta^2}\notag\\
+& =\sum_{a\le b}M_{ab}\epsilon_{ab}^2p_{ab}(1-p_{ab})
+    >0,
+  \label{eq:VarU}
+\end{align}
+where $\langle\cdot\rangle$ denotes the canonical ensemble average at fixed
+$\beta$ and $\mathbf N$, and $\Var(\cdot)$ denotes variance. The last
+expression is positive whenever at least one interaction is nonzero, the
+corresponding block has $M_{ab}>0$, and $\beta$ is finite.
+Equations~\eqref{eq:U}--\eqref{eq:VarU} imply
+\begin{equation}
+  \frac{\partial\langle U\rangle}{\partial\beta}
+  =-\Var(U)<0.
+  \label{eq:monotone}
+\end{equation}
+Thus increasing $\beta$ lowers the average energy. For strictly positive
+interaction energies define $U_{\max}=\sum_{a\le b}M_{ab}\epsilon_{ab}$.
+At $\beta=0$, $p_{ab}=1/2$ and $\langle U\rangle=U_{\max}/2$; the average
+energy then decreases to zero as $\beta\to\infty$. For any
+$0<U<U_{\max}/2$ the equation $\langle U\rangle_\beta=U$ has a unique
+solution on the positive temperature branch and can be found by bisection.
+If all interactions vanish, the energy constraint is empty and leaves
+$\beta$ undetermined.
+
+The Gibbs entropy of the ensemble is obtained from Eq.~\eqref{eq:gibbs}:
+\begin{equation}
+  S=-\sum_GP_\beta(G)\ln P_\beta(G)
+   =\ln Z+\beta\langle U\rangle
+   =\beta\langle U\rangle-\Phi.
+  \label{eq:S}
+\end{equation}
+Because the edge variables are independent Bernoulli variables, this is also a
+sum of binary entropies,
+\begin{equation}
+  S=\sum_{a\le b}M_{ab}h(p_{ab}),
+  \qquad
+  h(p)=-p\ln p-(1-p)\ln(1-p).
+  \label{eq:Sh}
+\end{equation}
+At fixed $\beta$ and fixed composition, all $M_{ab}$ scale as $N^2$
+(up to the diagonal exclusion $N_a$),
+so $S$ is extensive in the number of possible pairs $M$. In the dense regime the natural intensive quantity is $S/M$; the quantity per node $S/N$ grows with system size. This point matters when comparing systems of different size.
+In a sparse ensemble with $p=c/N$ for a constant $c>0$ the situation is
+different. Along the sparse scaling used here, with fixed interaction
+energies and \(\beta\sim\ln N\), one has
+$S=Mh(p)\simeq \tfrac{cN}{2}[\ln(N/c)+1]$, so only the energy
+$U/N$ is intensive while $S/N$ diverges as $\tfrac c2\ln N$. This
+logarithmic lack of extensivity is characteristic of labelled sparse graph
+ensembles; if sparsity were instead achieved by making the energies grow
+with \(N\) at fixed \(\beta\), the energy per node would also grow. The
+logarithmic statement is unrelated to the scaling of \(S/M\) in a dense
+graph used for the composition comparison here.
+
+The canonical entropy \eqref{eq:S} is related to the microcanonical one by a
+Legendre transform. At fixed $\mathbf N$, define $\Phi(\beta,\mathbf N)$ by
+Eq.~\eqref{eq:Phi}. Since $\partial_\beta\Phi=\langle U\rangle$ and
+$\partial_\beta^2\Phi=-\Var(U)<0$, the inversion at the saddle point in the thermodynamic limit gives
+\begin{equation}
+  S_{\rm mic}(U,\mathbf N)
+  =\inf_{\beta}\left[\beta U-\Phi(\beta,\mathbf N)\right],
+  \label{eq:legendre}
+\end{equation}
+with the stationary point determined by $\langle U\rangle=U$. In a finite
+system the equality holds up to subextensive terms. The numerical checks below use the exact identity at finite \(N\)
+\eqref{eq:thermo-integration} directly; Eq.~\eqref{eq:legendre} supplies the
+formal link to the microcanonical entropy. The integration errors are of
+quadrature and sampling origin. For a
+discrete incommensurate energy spectrum, Eq.~\eqref{eq:legendre} is in fact
+the concave envelope of the atomic microcanonical entropy
+Eq.~\eqref{eq:microentropy}; the two coincide in the thermodynamic limit when
+the latter is concave.
+
+\runin{First law and species chemical potentials}
+The Helmholtz free energy $F(T,\mathbf N)=\Phi/\beta$ satisfies the
+thermodynamic identity
+\begin{equation}
+  \dd F=-S\,\dd T+\sum_{a=1}^K\mu_a\,\dd N_a,
+  \qquad
+  \mu_a=\left.\frac{\partial F}{\partial N_a}\right|_{T,N_{b\ne a}}.
+  \label{eq:dF}
+\end{equation}
+Using Eq.~\eqref{eq:Phi}, together with
+$\partial M_{aa}/\partial N_a=N_a-1/2$ and
+$\partial M_{ab}/\partial N_a=N_b$ for $a\ne b$, gives
+\begin{equation}
+  \mu_a
+  =-T\left[
+      \left(N_a-\frac12\right)\ell_{aa}
+      +\sum_{b\ne a}N_b\ell_{ab}
+    \right],
+  \label{eq:mu}
+\end{equation}
+where \(T=1/\beta\).
+This is the standard thermodynamic chemical potential of species $a$ in the
+ensemble with quenched labels. The corresponding differential entropy obeys
+\begin{align}
+& \dd S=\frac{1}{T}\,\dd U-\sum_{a=1}^K\frac{\mu_a}{T}\,\dd N_a,
+  \label{eq:dS}\\
+& \frac{1}{T}=\left.\frac{\partial S}{\partial U}\right|_{\mathbf N},\notag\\
+& \frac{\mu_a}{T}=-\left.\frac{\partial S}{\partial N_a}\right|_{U,N_{b\ne a}}.\notag
+\end{align}
+Because there is no independent volume in the graph ensemble, no term involving pressure and volume occurs in Eq.~\eqref{eq:dF}; adding an independently fixed number of
+edges would require an additional conjugate field.
+
+For integer counts a version based on finite differences of the species potential is
+often more convenient. Adding one vertex of species $a$ creates $N_a$ new
+$a$--$a$ pairs and $N_b$ new $a$--$b$ pairs, hence
+\begin{equation}
+  F(\mathbf N+\mathbf e_a)-F(\mathbf N)
+  =-\frac{1}{\beta}\left[
+      N_a\ell_{aa}+\sum_{b\ne a}N_b\ell_{ab}
+    \right].
+  \label{eq:mu-insertion}
+\end{equation}
+where $\mathbf e_a$ is the unit vector with a one in the component for species \(a\).
+Equation~\eqref{eq:mu-insertion} is exact for the discrete ensemble at finite \(N\). The derivative \eqref{eq:mu} differs from it by
+$+\ell_{aa}/(2\beta)$, an $O(1)$ correction that is negligible compared with
+the extensive terms in the thermodynamic limit. For a finite network the expression based on finite differences is the physical cost in free energy of adding one
+discrete node; the derivative is its approximation for large \(N\). Since every
+$\ell_{ab}=\ln(1+e^{-\beta\epsilon_{ab}})>0$, these formulas show that
+$\mu_a<0$ for $T>0$ when species $a$ is represented and $N_a\ge1$. The sign
+is controlled by the temperature alone. At $T>0$, adding a vertex of species
+\(a\) opens many possible edges and lowers the free energy. At fixed $N$,
+only differences $\mu_a-\mu_b$ are physically
+relevant: shifting all $\mu_a$ by a constant $c$ is equivalent to
+$F\to F+cN$, which changes nothing at fixed $N$.
+
+Fig.~\ref{fig:chemical-potentials} illustrates these relations for the
+example interaction matrix. At positive temperature both chemical potentials
+are negative for every composition shown; panel (b) shows their dependence on
+inverse temperature at $x=1/2$, and panel (c) confirms that the derivative
+form and the form for insertion of one particle differ by the term that does
+not depend on composition \(\ell_{aa}/(2\beta)\).
+
+\begin{figure*}[!t]
+  \centering
+  \textbf{Positive energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{fig8_chemical_potentials.pdf}\\[4pt]
+  \textbf{Negative energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{figures_negative/fig8_chemical_potentials.pdf}
+  \caption{Species chemical potentials and the identity for insertion of one particle. Upper row: positive energies. Lower row: negative energies. (a) At \(N=6000\) and \(\beta=1.25\), \(\mu_A\) and \(\mu_B\) versus composition. (b) \(\mu_a/N\) versus \(\beta\) at \(x=1/2\) for positive \(\beta\). (c) Difference \(\mu_a-[F(\mathbf N+\mathbf e_a)-F(\mathbf N)]\) across composition; it equals \(\ell_{aa}/(2\beta)\), with the stated values for the upper row.}
+  \label{fig:chemical-potentials}\label{fig:chemical-potentials-neg}
+\end{figure*}
+
+\runin{Quenched labels and annealed composition}
+The partition function \eqref{eq:Z} sums graphs on a fixed labeled vertex set
+with fixed species assignments. In this quenched convention the fixed species labels carry no combinatorial
+multiplicity, and
+Eqs.~\eqref{eq:mu}--\eqref{eq:mu-insertion} give the cost in free energy of
+inserting an already labeled vertex of species $a$.
+ This quenched convention is appropriate when node attributes are
+immutable, such as fixed cell types or geographic locations. The annealed
+description instead treats species recolorings as part of the statistical
+ensemble.
+
+If the species labels themselves are allowed to fluctuate at fixed $N$, with
+the $N_a$ treated as variable population numbers, one must multiply $Z$ by
+\begin{equation}
+  W(\mathbf N)=\frac{N!}{\prod_{a=1}^KN_a!},
+  \qquad
+  F_{\rm ann}=F-T\ln W.
+  \label{eq:annealed}
+\end{equation}
+where $W(\mathbf N)$ is the number of ways to assign the $N$ labeled vertices
+to species with the prescribed populations, and $F_{\rm ann}$ is the
+annealed free energy.
+For two species, with $x=N_A/N$ and $N_B=N-N_A$ (and $x_a=N_a/N$ in
+general), using Stirling's
+approximation for $\ln W$ gives, to leading order in $N$,
+\begin{equation}
+  \left.\frac{\partial F_{\rm ann}}{\partial N_A}\right|_N
+  =\mu_A-\mu_B+T\ln\frac{x}{1-x}.
+  \label{eq:annealed-derivative}
+\end{equation}
+At a stationary composition the left side vanishes, so the leading-order
+condition is
+\begin{equation}
+  \mu_A-\mu_B=T\ln\frac{1-x}{x}.
+\label{eq:annealed-equilibrium}
+\end{equation}
+This is the Stirling and continuum approximation to equilibrium. At finite
+\(N\) the exact minimizer is found by an integer scan of \(F_{\rm ann}\)
+including the endpoints; the discrete finite-difference stationarity
+condition differs from Eq.~\eqref{eq:annealed-equilibrium} by \(O(1)\)
+terms, of the same order as the insertion residuals discussed above. The
+local stability of an interior equilibrium is governed by the curvature
+\begin{equation}
+  \left.\frac{\partial^2F_{\rm ann}}{\partial N_A^2}\right|_N
+  =-T(\ell_{AA}+\ell_{BB}-2\ell_{AB})
+    +T\left(\frac{1}{N_A}+\frac{1}{N_B}\right).
+  \label{eq:annealed-curvature}
+\end{equation}
+The first term is $O(1)$ and the second is $O(1/N)$. Thus, in the thermodynamic
+limit, a homogeneous mixed state is stable when
+$\ell_{AA}+\ell_{BB}<2\ell_{AB}$ (interactions that favor edges between species) and unstable
+when the inequality is reversed (interactions that favor edges within species). For the example interaction matrix, the bulk
+term is negative while the mixing term at finite \(N\) can overcome it at
+sufficiently large $\beta$, as illustrated in
+Fig.~\ref{fig:annealed-composition}. When the bulk term dominates, the
+equilibrium is driven to a composition boundary, i.e., the system demixes in
+composition. This demixing is confined to composition space and has no
+spatially resolved counterpart with two phases; the analogy with the state with phase separation of Ref.~\cite{zilman2002} is only at the level of a mean field.
+Differentiating the full free energy including the
+mixing term is required when searching for such coexistence.
+Equivalently, differentiation at fixed $N_{b\ne a}$ assigns the contribution from label mixing $T\ln x_a$ to the chemical potential of species $a$; at fixed
+total $N$, only the relative combination $T\ln[x/(1-x)]$ in
+Eq.~\eqref{eq:annealed-derivative} appears. Equations~\eqref{eq:annealed-derivative}--%
+\eqref{eq:annealed-equilibrium} are absent from a quenched calculation; using
+one convention for the partition function and the other for the chemical
+potential produces an inconsistent first law. The simulations that treat each species separately
+below use the quenched convention with exact fixed $N_a$.
+
+\begin{figure*}[!t]
+  \centering
+  \textbf{Positive energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{fig9_annealed_composition.pdf}\\[4pt]
+  \textbf{Negative energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{figures_negative/fig9_annealed_composition.pdf}
+  \caption{Annealed composition at \(N=6000\). Upper row: positive energies. Lower row: negative energies. (a) Annealed free energy per node relative to its minimum versus \(x\) at several \(\beta\); dots mark the global minima. (b) Global minimizer \(x_*\) versus \(\beta\) for four system sizes. At \(\beta=1.25\) the global minimizer is the pure-\(A\) boundary \(x_*=1.0\) above and the interior value \(0.33983\) below. Both rows use the exact \(F_{\rm ann}=F-T\ln W\).}
+  \label{fig:annealed-composition}\label{fig:annealed-composition-neg}
+\end{figure*}
+
+Fig.~\ref{fig:annealed-composition} illustrates the minimization of the
+annealed free energy. At a fixed system size the minimizer approaches the
+symmetric composition as \(\beta\) grows, while the crossover shifts and
+sharpens with \(N\), consistent with the argument above based on boundary dominance. For the asymmetric example \(\epsilon_{AA}\ne\epsilon_{BB}\) the two composition branches have distinct free energies; the plotted curve follows the global minimizer. An exact tie in the integer scan is resolved by choosing the smallest \(x\).
+
+\runin{Entropy as a function of energy and composition}
+For a given $\beta$ and composition, Eqs.~\eqref{eq:U} and
+\eqref{eq:Sh} give a point on the curve $S(U)$ through the relation that is one to one
+\eqref{eq:monotone}. Changing the composition changes the numbers of available
+pairs $M_{ab}$ and the relative weights of the block for the species pairs. At fixed $\beta$ the probability $p_{ab}=[1+e^{\beta\epsilon_{ab}}]^{-1}$ depends only on $(\beta,\epsilon_{ab})$; composition enters through the numbers of available pairs. In the numerical example
+below,
+$\epsilon_{AA}=5$, $\epsilon_{AB}=7$, $\epsilon_{BB}=6$ in chosen energy
+units. The interaction between species is larger than the mean of the two
+diagonal energies. For $\beta>0$ this favors edges within each species, while
+$\beta=0$ has no preference. At positive $\beta$, increasing $N_A/N_B$ makes
+the average degree of species $A$ grow because $A$--$A$ pairs are more
+numerous, while species $B$ becomes locally sparse. At $\beta=0$ the mean
+degrees are composition independent. Fig.~\ref{fig:thermo}
+shows the corresponding curves for the three compositions. They are plotted
+at one common finite size; the explicit dependence on \(N\) is carried by the
+block weights $M_{ab}$ in
+Eqs.~\eqref{eq:U}--\eqref{eq:Sh} and, as noted after Eq.~\eqref{eq:Sh}, the
+relevant density in a large system is per possible pair.
+
+\begin{figure*}[!t]
+  \centering
+  \textbf{Positive energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{fig3_entropy_energy.pdf}\\[4pt]
+  \textbf{Negative energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{figures_negative/fig3_entropy_energy.pdf}
+  \caption{Entropy per node \(s=S/N\) versus energy per node \(u=\langle U\rangle/N\) at \(N=6000\) for the three compositions. Upper row: positive energies. Lower row: negative energies; its energy axis is in units of \(10^3\). Black curves are exact finite-\(N\) results from Eqs.~\eqref{eq:U} and \eqref{eq:Sh}; red points are Monte Carlo estimates from thermodynamic integration. The label inside each panel indicates the direction of increasing \(\beta\).}
+  \label{fig:thermo}\label{fig:thermo-neg}
+\end{figure*}
+
+\runin{Degree distributions: exact generating function at finite \(N\)}
+Fix a vertex $u\in V_a$. For every species $b$, the edges from $u$ to
+the $N_b-\delta_{ab}$ other vertices of species $b$ are independent Bernoulli
+variables with probability $p_{ab}$. Hence, with
+\begin{equation}
+  n_{ab}=N_b-\delta_{ab},
+  \label{eq:nab}
+\end{equation}
+the degree $D_a(u)$ of $u$ has the representation
+\begin{equation}
+  D_a(u)=\sum_{b=1}^{K} X_{ab},
+  \qquad
+  X_{ab}\sim\operatorname{Binomial}(n_{ab},p_{ab}),
+  \label{eq:degree-sum}
+\end{equation}
+where the $X_{ab}$ are independent binomial counts of the links from $u$ to
+species $b$. The exact probability generating function is
+\begin{equation}
+  \E[z^{D_a}]
+  =\prod_{b=1}^{K}
+    \left(1-p_{ab}+p_{ab}z\right)^{n_{ab}}.
+  \label{eq:pgf}
+\end{equation}
+where $\E[\cdot]$ denotes expectation with respect to the canonical ensemble
+and $z$ is a formal generating variable. Consequently
+\begin{align}
+& \bar k_a=\E[D_a]
+  =\sum_{b=1}^{K}n_{ab}p_{ab},
+  \label{eq:mean-degree}\\
+& \sigma_a^2=\Var(D_a)
+  =\sum_{b=1}^{K}n_{ab}p_{ab}(1-p_{ab}).
+  \label{eq:var-degree}
+\end{align}
+where $\bar k_a$ and $\sigma_a^2$ are the mean and variance of the degree of
+a vertex of species $a$. The probability mass function is the coefficient
+\begin{equation}
+  P_a(k)=[z^k]\E[z^{D_a}],
+  \label{eq:pmf}
+\end{equation}
+where $P_a(k)$ is the probability of degree $k$ and $[z^k]$ denotes the
+coefficient of $z^k$. This can be evaluated exactly by a short convolution of binomial arrays. In
+the sparse limit $p_{ab}=\lambda_{ab}/N+o(N^{-1})$ with
+$N_b/N\to f_b$, where $f_b$ and $\lambda_{ab}$ are the limiting population
+fraction and \(O(1)\) block parameter, Eq.~\eqref{eq:pgf} gives
+$D_a\Rightarrow\operatorname{Poisson}(\bar k_a)$ with
+$\bar k_a\to\sum_b f_b\lambda_{ab}$. This simultaneous $p_{ab}=O(N^{-1})$
+scaling requires $\beta\epsilon_{ab}=\ln N+O(1)$ for every block with
+$\lambda_{ab}>0$. For $\beta$ held fixed, this condition can hold for several
+active blocks at once when their $\epsilon_{ab}$ have the same leading term that depends on \(N\) and differ only by $O(1)$; their limiting $\lambda_{ab}$ then
+differ by constant factors. If the interactions instead scale with distinct
+coefficient levels as $\epsilon_{ab}\sim c_{ab}\ln N/\beta$ with \(O(1)\) coefficients $c_{ab}$, at most one level
+can have $c=1$; all blocks at that degenerate level remain sparse together,
+with limiting $\lambda_{ab}$ differing by constant factors, while blocks at
+levels with $c\ne1$ have $p_{ab}\sim N^{-c_{ab}}$, a decay as a power law in \(N\). If both $\beta$ and all $\epsilon_{ab}$ are fixed constants, every
+$p_{ab}$ is $O(1)$, so no block is sparse. In particular, equal interactions require the joint scaling $\beta\epsilon=\ln N+O(1)$ for a Poisson limit. Fixed $\beta$ leaves $O(1)$ link probabilities. When the sparse scaling
+holds, the limiting mean agrees with the Poisson prediction; otherwise the
+binomial convolution at finite \(N\) must be retained, since replacing it by a
+Poisson law would be inconsistent with the ensemble definition. In the
+formula at finite \(N\) both the mean and the full distribution depend on the composition through $n_{ab}=N_b-\delta_{ab}$, in addition to the interaction matrix.
+
+Fig.~\ref{fig:sparse-poisson} illustrates the sparse sequence in the
+particularly transparent case of uniform interactions $\epsilon_{ab}=1$ and
+$\beta=\ln N$. Then $p_{ab}=1/(N+1)$ and the mean degree is
+$(N-1)/(N+1)$, so the exact degree law approaches $\mathrm{Poisson}(1)$.
+Figure~\ref{fig:sparse-poisson} shows this convergence: the total variation
+distance decreases systematically with $N$ and approaches the expected $1/N$
+scaling.
+
+\begin{figure*}[!t]
+  \centering
+  \textbf{Positive energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{fig11_sparse_poisson.pdf}\\[4pt]
+  \textbf{Negative energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{figures_negative/fig11_sparse_poisson.pdf}
+  \caption{Sparse Poisson limit along \(\beta=\ln N\) with uniform interaction. Upper row: positive \(\epsilon_{ab}=1\), plotted against degree \(k\). Lower row: negative \(\epsilon_{ab}=-1\), plotted against the degree deficit \(N-1-k\). In both cases the limiting law is Poisson(1); the dashed guide is proportional to \(N^{-1}\).}
+  \label{fig:sparse-poisson}\label{fig:sparse-poisson-neg}
+\end{figure*}
+
+\runin{Microcanonical ensemble with a fixed number of edges}
+The case of a uniform interaction, $\epsilon_{ab}=\epsilon$, deserves separate
+attention because it is the ensemble sampled in the numerical
+analysis below with a fixed number of edges. Fixing
+$U$ then fixes $L=U/\epsilon$, and all graphs with \(L\) edges are equally likely.
+For a given vertex all $N-1$ incident edge slots are symmetric, so its degree is
+hypergeometric:
+\begin{equation}
+  P_{\rm hyp}(k)
+  =\frac{\displaystyle\binom{N-1}{k}
+          \binom{\binom{N-1}{2}}{L-k}}
+         {\displaystyle\binom{\binom N2}{L}},
+  \qquad
+  \E D=\frac{2L}{N}.
+  \label{eq:hypergeom}
+\end{equation}
+where \(P_{\rm hyp}(k)\) is the probability that a vertex has degree \(k\).
+Equivalently, the degree is distributed as
+$\operatorname{Hypergeometric}(\binom N2,N-1,L)$. Its variance is
+\begin{equation}
+  \Var(D)=\frac{L(N-1)}{\binom N2}
+  \left(1-\frac{N-1}{\binom N2}\right)
+  \frac{\binom N2-L}{\binom N2-1}.
+  \label{eq:hypergeom-var}
+\end{equation}
+The ensemble of independent edges at the corresponding probability
+$p=L/\binom N2$ instead gives
+$D\sim\operatorname{Binomial}(N-1,p)$. The two laws have the same mean and
+agree asymptotically, but their fluctuations at finite \(N\) differ: the
+hypergeometric variance contains the factor for a finite population
+$\binom N2-L$ over $\binom N2-1$. The simulations with a fixed number of edges use the
+ensemble at fixed \(L\), so Eq.~\eqref{eq:hypergeom} gives the appropriate degree law at finite \(N\).
+
+Fig.~\ref{fig:ensemble-degree} compares the two laws at equal mean degree.
+At fixed mean degree, both the binomial and hypergeometric laws approach the
+same Poisson law as \(N\to\infty\); this shared limit accounts for their
+vanishing difference. The total variation distance decreases with $N$, and
+the pointwise difference becomes small in the thermodynamic limit. For networks, the
+conditions under which canonical and microcanonical ensembles agree have
+been analyzed in Ref.~\cite{squartini2015}.
+
+\begin{figure*}[!t]
+  \centering
+  \textbf{Same for both energy signs}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{fig10_ensemble_degree_laws.pdf}
+  \caption{Distinction between the degree laws at a fixed number of edges and in the canonical ensemble at the same mean degree. (a) Exact hypergeometric and binomial laws for \(N=30\), \(L=60\), and mean degree \(4\). (b) Their pointwise difference. (c) Total variation distance versus \(N\). Both laws depend on the number of edges and not on the energy sign, so the figure is shown once.}
+  \label{fig:ensemble-degree}\label{fig:ensemble-degree-neg}
+\end{figure*}
+
+When interactions that depend on species are present, a fixed total edge number $L$
+leaves the energy variable, and uniform sampling of graphs with \(L\) edges defines a
+different problem of maximal entropy. The correct Boltzmann ensemble
+\eqref{eq:gibbs} has random $L$ and independent edges with probabilities
+\eqref{eq:p}. This is the key ensemble distinction behind the apparent
+inconsistency between a simulation at fixed \(L\) that ignores species and a
+calculation that accounts for species.
+
+\section*{Simulations}
+
+\runin{Sampler with a fixed number of edges}
+For the uniform $G(N,L)$ ensemble, I sampled $L$ entries without replacement
+from the $\binom N2$ allowed pairs using an index based on triangular numbers. This used $O(L)$ memory; materializing the full pair list would require $O(N^2)$ entries. The species
+labels were obtained by a random permutation of a vector containing exactly
+$N_a$ copies of each species label. Sampling species labels independently with
+probabilities proportional to $N_a$ would fix only the expected populations and
+allow multinomial fluctuations, whereas an ensemble with fixed \(N_a\) must keep the
+counts exact. Degree counts were kept only for bins with positive counts.
+
+\runin{Canonical sampler}
+For the temperature ensemble, the representation by independent edges makes a
+direct exact sampler possible. For each species block $(a,b)$ I drew
+$L_{ab}\sim\operatorname{Binomial}(M_{ab},p_{ab})$ and then chose uniformly a
+subset of $L_{ab}$ pairs from the $M_{ab}$ available pairs. This produced a
+simple graph with exactly the probability \eqref{eq:gibbs}. As an independent
+check of the implementation, a small edge toggle Metropolis--Hastings run
+agreed with the exact mean degree at finite \(N\) from Eq.~\eqref{eq:mean-degree}.
+
+\runin{Thermodynamic integration}
+The sampled energy at a single $\beta$ is an energy estimate; the entropy follows from thermodynamic integration. To obtain an
+independent thermodynamic test I used the identity
+\begin{equation}
+  S(\beta)=M\ln2+\beta\langle U\rangle_\beta
+           -\int_0^\beta\langle U\rangle_b\,\dd b,
+  \label{eq:thermo-integration}
+\end{equation}
+where \(M=(N^2-N)/2\) is the number of possible vertex pairs,
+\(\langle U\rangle_\beta\) is the mean energy at inverse temperature
+\(\beta\), and \(\langle U\rangle_b\) is the integrand evaluated at the
+integration variable \(b\). This identity follows from Eq.~\eqref{eq:S}. At $\beta=0$ every simple graph is
+equally likely, so $S(0)=M\ln2$. I sampled the total energy
+$U=\sum_{a\le b}\epsilon_{ab}L_{ab}$ at each point of a dense grid of inverse
+temperatures using independent replicates, then integrated every replicate
+with cumulative Simpson quadrature. The resulting average and its standard
+error gave an independent Monte Carlo entropy estimate. The numerical grid
+and sample counts are listed with the data and in the figure captions.
+
+\runin{Simulation parameters}
+The canonical degree simulations use the positive interaction matrix
+\begin{equation}
+  \epsilon_{AA}=5,\qquad \epsilon_{AB}=7,\qquad \epsilon_{BB}=6,
+  \label{eq:example-eps}
+\end{equation}
+in arbitrary consistent energy units. The general derivations make no
+assumption about the sign of \(\epsilon_{ab}\). The main numerical results
+use this positive matrix, except for the modularity example in
+Fig.~\ref{fig:community}, which has \(\epsilon_{AA}=0\). For the negative
+interaction comparison I use a weak symmetric matrix with all entries
+negative. The three nominal compositions range from balanced to strongly
+minority dominated. Sizes, compositions, temperatures, counts of independent
+graphs, and random seeds are stated in the table and figure captions and with
+the data. The fixed edge simulations use the same sampling convention at a
+larger size and a protocol spanning sparse and dense edge densities.
+\begin{figure*}[!t]
+  \centering
+  \textbf{Positive energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{fig6_community_modularity.pdf}\\[4pt]
+  \textbf{Negative energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{figures_negative/fig6_community_modularity.pdf}
+  \caption{Modularity thermodynamics. Upper row: positive energies. Lower row: negative energies. (a) Modularity of the true species partition in the \(N=6000\) samples versus inverse temperature; lines are Eq.~\eqref{eq:species-modularity}, points are Monte Carlo averages over 60 graphs. At \(\beta=1.2\) and \(1:1\) the mean field value is \(0.2666\) above and \(-0.01966\) below. (b,c) Exact partition ensemble for an upper-row graph with 16 vertices, \(N_A=N_B=8\), \(\epsilon_{AA}=0\), \(\epsilon_{AB}=2\), \(\epsilon_{BB}=0.2\), and \(\beta=1.5\): all 32767 partitions into two communities were enumerated, and the dotted line marks the heat capacity peak at \(T=0.04612\). The graph was sampled with seed 8109 and selected because its species partition is the global modularity maximum; it is not a typical draw. The lower small-graph panels use the sign-reversed small matrix \((0,-2,-0.2)\) and the same seed.}
+  \label{fig:community}\label{fig:community-neg}
+\end{figure*}
+
+\section*{Results}
+
+\runin{Degree distribution with a fixed number of edges}
+For a vertex of a uniform $G(N,L)$ graph, Eq.~\eqref{eq:hypergeom} gives the
+analytical expression for the degree distribution.
+Figure~\ref{fig:fixedL} compares this expression with simulations at a fixed
+number of edges over a range of edge densities from sparse to dense.
+The simulation points follow the exact hypergeometric curves across the whole
+plotted range. Both species obey the same
+law, as they must when the labels have no energetic significance; the small
+horizontal displacement of the points is only a visual aid. The residual
+scatter is consistent with the stated Monte Carlo accuracy and shows no
+systematic trend with $L$ or degree.
+
+\begin{figure*}[!t]
+  \centering
+  \textbf{Same for both energy signs}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{fig1_fixed_edge_validation.pdf}
+  \caption{Degree distributions of the uniform ensemble with a fixed number of edges for \(L=10\), \(10^2\), \(10^3\), \(10^4\), and \(10^5\), at \(N=10^4\) and \(N_A:N_B=1:1\). Curves are the exact hypergeometric law \eqref{eq:hypergeom}; circles are Monte Carlo averages over 500 independent graphs for species \(A\) and \(B\). The ensemble depends only on \(L\), so the result is identical for both energy signs and is shown once.}
+  \label{fig:fixedL}\label{fig:fixedL-neg}
+\end{figure*}
+
+\runin{Degree distributions of individual species}
+Table~\ref{tab:degree} and Fig.~\ref{fig:degrees} compare the measured
+degree means and variances of each species with
+Eqs.~\eqref{eq:mean-degree}--\eqref{eq:var-degree}. The predictions include
+the exclusion \(n_{ab}=N_b-\delta_{ab}\) of the vertex itself; for $N_a\le N$
+this is a small but measurable effect at finite \(N\). All entries in Table~\ref{tab:degree} are consistent with the formulas at finite \(N\) within statistical uncertainty, and Fig.~\ref{fig:degrees} confirms
+the agreement of the full degree distributions.
+
+\begin{figure*}[!t]
+  \centering
+  \textbf{Positive energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{fig2_species_degree_distributions.pdf}\\[4pt]
+  \textbf{Negative energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{figures_negative/fig2_species_degree_distributions.pdf}
+  \caption{Exact (curves) and Monte Carlo (points) degree distributions for a vertex of species \(A\) and \(B\). Upper row: positive energies. Lower row: negative energies. Both rows use \(N=6000\), \(\beta=1.25\), 1000 independent graphs, and the three compositions \(1:1\), \(1:10\), and \(1:100\). At \(1:1\) the mean degrees of \(A\) and \(B\) are \(6.2536\) and \(2.1331\) in the upper row and \(3371.0967\) and \(3463.9671\) in the lower row; their variances are \(6.2424\) and \(2.1321\) above and \(1471.0676\) and \(1462.3948\) below. The curves are the exact generating coefficients \eqref{eq:pgf}; the vertical axis is logarithmic.}
+  \label{fig:degrees}\label{fig:degrees-neg}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Degree statistics for each species at $N=6000$, $\beta=1.25$, and
+  interaction matrix \eqref{eq:example-eps}. The Ratio column gives the
+  nominal \(N_A:N_B\) composition. The columns marked MC are averages over
+  1000 independent canonical graphs; quoted uncertainties are
+  one standard error. The exact columns use
+  Eqs.~\eqref{eq:mean-degree}--\eqref{eq:var-degree}. The MC variance is the
+  second central moment about the exact mean,
+  $N_a^{-1}\sum_i(D_i-\langle D_a\rangle)^2$, where $\langle D_a\rangle$ is
+  the exact canonical mean, evaluated in each species sample of \(N_a\) nodes
+  and averaged over graphs. Because the known mean is used, the divisor is
+  \(N_a\) and the average is an unbiased estimate of
+  \(\operatorname{Var}(D_a)\) even though degrees within one graph are
+  correlated. The quoted standard errors are computed from the variation among
+  the 1000 values from independent graphs.}
+  \label{tab:degree}
+  \footnotesize
+  \setlength{\tabcolsep}{2pt}
+  \renewcommand{\arraystretch}{1.08}
+  \begin{tabular}{|l|c|c|c|c|c|}
+    \hline
+    & & \multicolumn{2}{c|}{Mean degree} & \multicolumn{2}{c|}{Degree variance}\\
+    \hline
+    Ratio & Species & MC & Exact & MC & Exact \\
+    \hline
+    $1:1$ & $A$ & \meanse{6.2507}{0.0020} & 6.2536 & \meanse{6.2327}{0.0055} & 6.2424 \\
+    \hline
+          & $B$ & \meanse{2.1329}{0.0011} & 2.1331 & \meanse{2.1296}{0.0021} & 2.1321 \\
+    \hline
+    $1:10$ & $A$ & \meanse{1.9150}{0.0024} & 1.9124 & \meanse{1.9058}{0.0043} & 1.9103 \\
+    \hline
+          & $B$ & \meanse{3.1023}{0.0011} & 3.1012 & \meanse{3.1038}{0.0022} & 3.0995 \\
+    \hline
+    $1:100$ & $A$ & \meanse{1.0545}{0.0044} & 1.0530 & \meanse{1.0498}{0.0076} & 1.0527 \\
+    \hline
+          & $B$ & \meanse{3.2924}{0.0011} & 3.2929 & \meanse{3.2908}{0.0022} & 3.2910 \\
+    \hline
+  \end{tabular}
+\end{table*}
+
+\runin{Entropy as a function of energy}
+The curves of entropy against energy in Fig.~\ref{fig:thermo} provide an independent test
+of the thermodynamic identities beyond the marginals of one edge. The smooth
+curves are the exact predictions at finite \(N\) from Eqs.~\eqref{eq:U} and
+\eqref{eq:Sh}; the symbols are Monte Carlo estimates from thermodynamic integration.
+For all three compositions the simulation points follow the exact curves over
+the sampled range. The residual scatter is consistent with the reported
+statistical uncertainty and shows no systematic dependence on composition or
+inverse temperature.
+
+\runin{Microstate zoo}
+Fig.~\ref{fig:examples} makes the notion of a graph microstate concrete. It
+shows independent draws from the canonical ensemble with the example
+interaction matrix, arranged as a small collection of macrostates. The rows
+span compositions from balanced to strongly asymmetric; the columns scan the
+inverse temperature. At fixed composition, raising $\beta$ suppresses links
+in the positive energy row, whereas in the all-negative row the expected edge
+count increases. At fixed $\beta$ the expected edge count is largest for the
+most asymmetric composition, but individual realizations fluctuate around
+this expectation and can change the apparent order of one column. The
+isolated vertices and disconnected pieces in the positive energy panels at
+high \(\beta\) are thermodynamically favored empty neighborhoods; the negative
+energy row remains dense.
+
+\begin{figure*}[!t]
+  \centering
+  \textbf{Positive energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{fig4_example_networks.pdf}\\[4pt]
+  \textbf{Negative energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{figures_negative/fig4_example_networks.pdf}
+  \caption{Nine independent microstates at \(N=202\) for each sign of the interaction energy. Upper block: positive energies. Lower block: negative energies. Within each block the rows are \(N_A:N_B=1:1\), \(1:10\), and \(1:100\), and the columns are \(\beta=0.25\), \(0.45\), and \(0.65\). Node color denotes species; node area increases with degree; edge color denotes the species pair. Edge counts and mean degrees are printed above each panel.}
+  \label{fig:examples}\label{fig:examples-neg}
+\end{figure*}
+
+\section*{Structural representations of the graph Gibbs ensemble}
+
+The exact equations above refer to the graph \(G\) itself. Several standard
+network constructions use other state spaces that can be built from one
+sampled graph. I treated these as probes of the same ensemble with fixed species populations:
+every probe below receives one graph \(G\) drawn from Eq.~\eqref{eq:gibbs},
+with the same \(N\), fixed \(N_a\), interaction matrix \(\epsilon_{ab}\), and
+edge set. Figure~\ref{fig:representation-map} summarizes the relation. At
+fixed \(N\), \(N_a\), and \(\epsilon_{ab}\), the graph inverse temperature
+\(\beta\) is the only control parameter of the distribution \(P_\beta\). The
+other branches introduce their own fields. I compared their responses at a
+common finite size, balanced composition, and positive temperature scan, as
+detailed in Fig.~\ref{fig:representation-probes}. All probes in that figure
+refer to this common model parameter.
+
+\begin{figure*}[!t]
+  \centering
+  \textbf{Same for both energy signs}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{fig_representation_map.pdf}
+  \caption{Relations between the graph Gibbs ensemble and four state spaces constructed from one sampled graph. The map contains no numerical pair energy: it is identical for both signs and is shown once. All branches use the same \(G\), fixed populations \(N_a\), pair energies \(\epsilon_{ab}\), and edge set.}
+  \label{fig:representation-map}\label{fig:representation-map-neg}
+\end{figure*}
+
+\begin{figure*}[!t]
+  \centering
+  \textbf{Positive energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{fig13_representation_probes.pdf}\\[4pt]
+  \textbf{Negative energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{figures_negative/fig13_representation_probes.pdf}
+  \caption{The \(1:1\) ensemble at \(N=1000\) read through five quantities at the same positive inverse temperatures, with 20 independent graphs at each point. Upper row: positive energies. Lower row: negative energies. (a) Exact graph Gibbs entropy per pair. (b) Mean spectral entropy per node. (c) Modularity of the species partition. (d) Ruelle--Bowen entropy rate of the largest connected component. (e) Giant fraction from the tree-like branching approximation. (f) The responses from (a)--(e) scaled to \([0,1]\). Error bars are \(1.96\) standard errors.}
+  \label{fig:representation-probes}\label{fig:representation-probes-neg}
+\end{figure*}
+
+\runin{Spectrum of the normalized Laplacian}
+For a sampled graph \(G\), let \(A\) be its adjacency matrix and \(d_i\) the
+degree of vertex \(i\). Its normalized Laplacian is
+\begin{equation}
+  \tilde L=D^{-1/2}(D-A)D^{-1/2},
+  \qquad D=\operatorname{diag}(d_1,\dots,d_N).
+  \label{eq:normlap}
+\end{equation}
+For an isolated vertex, where \(d_i=0\), I use the convention
+\(\tilde L_{ii}=0\): its row and column are zero. The spectra of \(G\) define a thermodynamic construction for a single graph~\cite{ye2015}:
+the states are the eigenmodes of one graph and the field is
+\(\beta_{\rm sp}\),
+\begin{align}
+& Z_{\rm sp}(\beta_{\rm sp})
+  =\operatorname{tr}e^{\beta_{\rm sp}\tilde L}
+    =\sum_{i=1}^{N}e^{\beta_{\rm sp}\tilde\lambda_i},\notag\\
+& E_{\rm sp}=-\frac{\partial\ln Z_{\rm sp}}{\partial\beta_{\rm sp}},
+  \qquad
+  S_{\rm sp}=\ln Z_{\rm sp}+\beta_{\rm sp}E_{\rm sp}.
+  \label{eq:spectral}
+\end{align}
+Here \(\tilde\lambda_i\) are the eigenvalues of \(\tilde L\). Note the plus
+sign in the spectral partition sum: with this convention the level energies
+are \(-\tilde\lambda_i\), so larger \(\beta_{\rm sp}\) weights the largest
+eigenvalues. It is a convention of this spectral probe and does not change
+the graph Gibbs measure. I evaluated this functional for every graph in the
+ensemble and averaged the resulting \(S_{\rm sp}\) and \(E_{\rm sp}\). To put this readout on the
+same abscissa as the graph thermodynamics, I set
+\(\beta_{\rm sp}=\beta\) numerically. The equality is a display convention:
+\(\beta\) multiplies \(U\), while \(\beta_{\rm sp}\) multiplies
+\(\tilde L\). The spectral construction has no conjugate field for the
+species numbers; the labels enter it only through the sampled graph.
+
+The ensemble average of \(\langle S_{\rm sp}\rangle/N\) changes modestly across
+the scan and has a shallow minimum at intermediate \(\beta\); the average
+spectral energy is most negative at a smaller \(\beta\)
+(Fig.~\ref{fig:representation-probes}(b)). Both vary smoothly through the
+threshold for connected components. This readout reports on the distribution of
+modes of normalized Laplacians, that is, on the changing degree heterogeneity of
+the sampled graphs. It is a property of the state space of each graph and supplies
+a spectral entropy and energy with their own field \(\beta_{\rm sp}\).
+
+\runin{Species partition and modularity of the partition space}
+The fixed species labels define a partition \(\Pi_{\rm species}\) of every
+sampled graph. I used its modularity
+\begin{equation}
+  Q_{\rm mod}(\Pi)
+  =\sum_c\left[\frac{L_c}{L}
+      -\left(\frac{d_c}{2L}\right)^2\right]
+  \label{eq:modularity}
+\end{equation}
+as a collective coordinate, with \(L_c\) the number of internal edges in
+community \(c\) and \(d_c\) its degree sum. Its value in the mean field approximation for the
+species partition follows from the exact \(p_{ab}\) as
+\begin{align}
+& Q_{\rm species}
+  =\sum_{a=1}^{K}\left[
+     \frac{M_{aa}p_{aa}}{L}
+     -\left(\frac{d_a}{2L}\right)^2\right],\notag\\
+& d_a=2M_{aa}p_{aa}+\sum_{b\ne a}M_{ab}p_{ab},
+  \label{eq:species-modularity}
+\end{align}
+with \(L=\sum_{a\le b}M_{ab}p_{ab}\). Figure~\ref{fig:community}(a)
+compares this expression with the modularity computed directly from the
+sampled graphs. In the balanced samples the species partition reaches its
+largest modularity at intermediate \(\beta\) and declines at larger
+\(\beta\). The unequal compositions remain weakly modular over the sampled
+interval. The fixed labels therefore generate a measurable community signal
+whose strength is controlled by the graph temperature.
+
+A second thermodynamic construction on the same graph takes the partition
+itself as its state~\cite{massen2006}. For fixed \(G\),
+\begin{align}
+& P_T(\Pi)\propto e^{Q_{\rm mod}(\Pi)/T},\notag\\
+& C=-\frac{\partial\langle Q_{\rm mod}\rangle}{\partial T}
+  =\frac{\Var(Q_{\rm mod})}{T^2}.
+  \label{eq:partition-C}
+\end{align}
+For one small graph drawn from the model I enumerated every partition into
+two communities. The graph was selected because its species partition is the
+global modularity maximum; it is an illustrative example, not a typical draw.
+Fig.~\ref{fig:community}(b,c) shows a peak of the heat capacity at the
+partition temperature. This probe reports that, for this selected graph, the
+ensemble of partitions undergoes a sharp rearrangement at its own partition
+temperature; the graph construction, seed, and enumeration details are given in
+the caption.
+The graph field \(\beta\) and the partition field \(T\) act on different
+state spaces. The enumeration covers the sector with two communities; the full
+partition ensemble over arbitrary communities is larger.
+
+\runin{Long walks and centrality from entropy rank}
+A third construction uses long walks on the same graph as its state space.
+For a strongly connected directed graph with adjacency \(A\), let
+\(\lambda\), \(u\), and \(v\) be the Perron eigenvalue and eigenvectors,
+\(u^TA=\lambda u^T\), \(Av=\lambda v\), and \(u^Tv=1\). The Ruelle--Bowen
+walk~\cite{delvenne2011}
+\begin{equation}
+  P_{ij}=\frac{A_{ij}v_j}{\lambda v_i},
+  \qquad
+  \pi_i=u_iv_i
+  \label{eq:rb}
+\end{equation}
+maximizes the entropy rate \(h=-\sum_{ij}\pi_iP_{ij}\ln P_{ij}\) and
+satisfies \(h=\log\lambda\). The stationary vector \(\pi_i\) is the
+centrality from entropy rank. I evaluated the unweighted walk on the largest
+connected component of each sampled graph and averaged \(h\) over independent
+graphs at each \(\beta\); I set \(h_{\rm RB}=0\) when the largest component is a
+single vertex. The resulting entropy rate drops strongly along the scan
+(Fig.~\ref{fig:representation-probes}(d)); the drop tracks the fragmentation
+of the component (Fig.~\ref{fig:representation-probes}(e)).
+This probe reports the organization of walks and the vertex weights induced
+by them. Its entropy is an entropy rate per step, defined on a walk space;
+the graph Gibbs entropy is a Shannon entropy of graph configurations.
+Equation~\eqref{eq:rb} supplies a centrality ranking and a thermodynamic rate in path space, which become useful once the graph is connected. The
+entropy of the walk state and the configuration entropy carry different fields and
+different numerical normalizations.
+
+\runin{Connected components and percolation threshold}
+The topological readout asks whether the sampled graph has a component of
+order \(N\). I specialized the criterion for inhomogeneous random graphs~\cite{bollobas2007} to the present model with fixed species, keeping
+the terms at finite \(N\). Let \(q_{ab}\) be the probability that, conditional
+on an edge from a vertex of species \(a\) to a vertex of species \(b\), the branch
+at the end in species \(b\) is finite after removing the arrival edge. Then
+\begin{equation}
+  q_{ab}
+  =\prod_{c=1}^{K}\left[1-p_{bc}(1-q_{bc})\right]^{n_{bc}-\delta_{ac}},
+  \label{eq:branching-fp}
+\end{equation}
+with \(n_{bc}=N_c-\delta_{bc}\). The probability that a root of species
+\(a\) is finite is
+\begin{equation}
+  r_a=\prod_{b=1}^{K}\left[1-p_{ab}(1-q_{ab})\right]^{n_{ab}},
+  \qquad
+  g=\sum_{a=1}^{K}\frac{N_a}{N}(1-r_a),
+  \label{eq:branching-root}
+\end{equation}
+where \(g\) is the fraction in the giant component. These are the standard
+message-passing equations for inhomogeneous random graphs, written with
+finite-\(N\) block counts and neighbourhood exclusions. They assume that the
+local neighbourhood of a vertex is tree-like, so short loops are omitted.
+The giant fraction and the linearized threshold are therefore approximations
+at finite \(N\), unlike the exact thermodynamic and degree identities above;
+the comparison with direct sampling tests this approximation. Linearizing
+Eq.~\eqref{eq:branching-fp} at \(q_{ab}=1\) gives the branching matrix with
+entries
+\begin{equation}
+  B(ab,bc)=(n_{bc}-\delta_{ac})p_{bc};
+  \label{eq:branching}
+\end{equation}
+the first argument denotes the incoming directed pair \(a\to b\), the
+second the outgoing pair \(b\to c\). The threshold is the solution of
+\(\rho(B)(\beta_c)=1\). Iterating
+Eq.~\eqref{eq:branching-fp} from \(q_{ab}=0\) selects the fixed point with the largest \(g\). I solved these equations for the same graph ensemble used in
+the simulation. Figure~\ref{fig:percolation} compares \(g\) with direct
+sampling for the three compositions at the largest simulated finite size,
+while Fig.~\ref{fig:representation-probes}(e) shows the smaller balanced
+case. The linearized threshold shifts with system size, because \(\beta\)
+fixes a mean degree that depends on \(N\) in the dense graph representation.
+
+\begin{figure*}[!t]
+  \centering
+  \textbf{Positive energies}\\[2pt]
+  \includegraphics[width=0.78\linewidth,height=0.30\textheight,keepaspectratio]{fig7_percolation.pdf}\\[4pt]
+  \textbf{Negative energies}\\[2pt]
+  \includegraphics[width=0.78\linewidth,height=0.30\textheight,keepaspectratio]{figures_negative/fig7_percolation.pdf}
+  \caption{Fraction in the giant component for the three compositions at \(N=6000\). Upper row: positive energies, with thresholds \(\beta_c=1.6015\), \(1.4355\), and \(1.4483\). Lower row: negative energies; the giant fraction is one for all compositions over the plotted positive temperature range, so no transition occurs there. Curves are solutions of the tree-like branching approximation \eqref{eq:branching-fp}--\eqref{eq:branching-root}.}
+  \label{fig:percolation}\label{fig:percolation-neg}
+\end{figure*}
+
+\runin{Temperature dependence of the giant component}
+In the positive energy case, all interaction energies in Eq.~\eqref{eq:example-eps} are positive.
+Increasing \(\beta\) means cooling, with \(T=1/\beta\) decreasing, so
+Eq.~\eqref{eq:p} lowers every edge probability. At infinite temperature
+(\(\beta=0\)), \(p_{ab}=1/2\) and the graph is dense; the empty graph is
+selected as \(T\to0\). The giant component is therefore stabilized by entropy
+at high temperature, while the energy term alone favors fewer links. On the
+positive temperature branch, the finite-size branching threshold marks the
+loss of the giant component. Figure~\ref{fig:percolation-snapshots} shows a
+sequence of samples: as \(\beta\) increases and \(T\) decreases, the giant
+component loses nodes and breaks into finite components.
+
+\begin{figure*}[!t]
+  \centering
+  \textbf{Positive energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{fig_percolation_snapshots.pdf}\\[4pt]
+  \textbf{Negative energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{figures_negative/fig_percolation_snapshots.pdf}
+  \caption{Giant component in \(N=202\) samples at \(\beta=0.40\), \(0.70\), \(0.80\), \(0.90\), and \(1.00\). Upper row: positive energies; the colored largest component breaks up. Lower row: negative energies; every sample has \(g=1\) and the mean degree rises only from \(103.8\) to \(112.4\). All panels use the node positions of the first positive energy graph. Gray nodes and orange bonds are finite components; colored nodes and dark bonds are in the largest component.}
+  \label{fig:percolation-snapshots}\label{fig:percolation-snapshots-neg}
+\end{figure*}
+
+This sign is the opposite of ordinary gelation through attractive bonds,
+which is promoted by cooling. Physical chemistry offers an analogy in
+entropy driven association on heating, as in the hydrophobic effect and in
+aqueous polymer solutions with a lower critical solution temperature. The
+present link gas is a minimal equilibrium model of this behavior: each link
+has positive energy, and at high temperature it is stabilized by the
+combinatorial entropy of choosing occupied links. A negative link energy
+would reverse the monotonic trend of \(p_{ab}\).
+
+The common scan in Fig.~\ref{fig:representation-probes} shows the
+separation of the readouts. The graph Gibbs entropy per pair falls broadly,
+and the species modularity has a broad maximum at intermediate
+\(\beta\). The path entropy rate and the fraction in the giant component
+both fall as the graph breaks into small components. The spectral entropy
+is weakly sensitive to \(\beta\), with a shallow minimum at intermediate
+\(\beta\). These curves are different projections
+of one graph ensemble: the exact Gibbs potential supplies the equation of
+state and the chemical potentials, the spectral modes supply a shape
+diagnostic, the partition ensemble resolves community structure, the walk
+ensemble supplies rates in path space and centralities, and the branching
+solution locates the topological threshold. Their conjugate fields are
+distinct (Fig.~\ref{fig:representation-map}).
+\runin{Extensivity and scaling with system size}
+At fixed \(\beta\) and composition every block has \(M_{ab}\propto N^2\).
+The graph Gibbs entropy and energy are therefore quadratic in \(N\).
+Figure~\ref{fig:scaling} confirms this over several decades in \(N\):
+the local logarithmic slopes approach the quadratic exponent and the
+\(1/N\) extrapolations reach the limits quoted in the caption. This is a
+genuine balance of energy and entropy at fixed \(\beta\), unlike the
+selection at zero temperature based only on energy in constrained tree
+ensembles~\cite{rinaldo1996}. When the average degree is held fixed by
+\(\beta\sim\ln N\), the energy becomes linear in \(N\), while
+\(S\sim N\ln N\) remains logarithmically superextensive in this labelled
+ensemble.
+
+\begin{figure*}[!t]
+  \centering
+  \textbf{Positive energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{fig12_finite_size_scaling.pdf}\\[4pt]
+  \textbf{Negative energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{figures_negative/fig12_finite_size_scaling.pdf}
+  \caption{Scaling with system size for the \(1:1\) composition at \(\beta=1.25\), with \(500\le N\le32000\). Upper row: positive energies; lower row: negative energies. (a) \(S/N^2\) and (b) the energy scale versus \(1/N\), with linear extrapolations to \(1/N=0\); the lower energy panel shows \(-U/N^2\). (c) Local log slopes. The upper intercepts are \(0.0027199\) and \(0.0018961\); the lower intercepts are \(0.3410425\) and \(0.0651445\).}
+  \label{fig:scaling}\label{fig:scaling-neg}
+\end{figure*}
+
+\runin{Comparison with negative interaction energies}
+To test the role of the sign of the interaction I repeated the comparison with
+a weak symmetric matrix whose entries are all negative.
+Here every edge probability exceeds one half at every positive temperature.
+The graph is therefore dense and its giant component remains whole; the
+branching solution and the snapshots agree, and no percolation transition
+appears on the positive temperature branch. This is the qualitative
+difference from the positive energy example, where cooling destroys the
+giant component.
+
+The other thermodynamic quantities change smoothly with the sign. The
+entropy and the mean degrees become much larger, the annealed optimum lies in the interior rather than at a population boundary, and
+the species modularity becomes slightly negative. The insertion residual is
+no longer negligible. The representation scan shows a spectral entropy that
+varies only weakly, a smoothly varying path entropy rate, and a species
+modularity that becomes more negative while the giant fraction stays whole.
+There is no sharp collective rearrangement on this branch. The fixed edge
+results and the comparison of degree laws at fixed mean degree are unchanged,
+since they depend on the number of edges and not on its energy. Numerical
+values for these comparisons are given in the corresponding figure captions.
+
+These comparisons are displayed in the lower rows of
+Figs.~\ref{fig:degrees}, \ref{fig:thermo},
+\ref{fig:percolation}, \ref{fig:representation-probes},
+\ref{fig:annealed-composition}, and~\ref{fig:scaling}, where the upper rows
+show the positive energy case. The companion report
+\texttt{negative\_energy\_comparison.pdf} collects the comparisons side by
+side.
+
+\section*{Discussion}
+
+This work treated one concrete ensemble: $N$ labelled vertices partitioned
+into \(K\) quenched species of fixed sizes \(N_a\), with energies associated with blocks of pairs
+\(\epsilon_{ab}\). The graph probability, entropy, energy, chemical
+potentials, and degree laws are exact at finite \(N\). The spectral,
+partition, walk, and component constructions discussed above were built on
+graphs drawn from that same ensemble. Each has a distinct state space and
+control field, as summarized in Fig.~\ref{fig:representation-map}. Their
+values on a common \(\beta\) scan can therefore be compared directly, as in
+Fig.~\ref{fig:representation-probes}, while their entropies retain the
+scale of their respective state spaces.
+
+The comparison identifies what each representation reports about the model.
+The spectrum of the normalized Laplacian is a functional of one sampled graph. Its
+ensemble mean varies weakly with the graph temperature and gives a smooth
+diagnostic from mode entropy of changing degree heterogeneity. The fixed species
+partition provides a natural collective coordinate: its modularity reaches a
+broad maximum at intermediate \(\beta\), and the ensemble of partitions of
+one sampled graph shows a peak of the heat capacity at its own temperature \(T\).
+The Ruelle--Bowen construction describes long walks on a sampled graph; its
+entropy rate falls sharply with \(\beta\) as components fragment, and its
+stationary vector supplies the centrality from entropy rank. The branching
+solution gives the fraction in the giant component, with a threshold at finite \(N\)
+\(\beta_c\) that depends on system size. The exact Gibbs potential remains
+the source of the equation of state and of the species chemical potentials.
+Each probe answers its own question about the same network with fixed species.
+
+The comparison with negative interaction energies separates two mechanisms. When
+all pair energies are negative, the edge probabilities exceed one half at
+every positive temperature, so the graph is dense and its giant component
+persists. Fragmentation on cooling in the positive energy example is thus
+driven by the entropy of choosing links, not by an energetic preference for
+empty edges. In chemistry this is the network counterpart of entropy driven
+association on heating, as in the hydrophobic effect and in lower critical
+solution behavior. In a tissue or an ecological community, quenched labels of
+this kind correspond to cell types or guilds: type dependent encounter costs
+can produce heterogeneous connectivity, finite clusters, and modules even
+when populations are conserved. In social systems the same block affinities
+represent homophily between groups. The sign and relative magnitude of these
+affinities decide whether cooling produces segregation and fragmentation or
+leaves the population connected. These are structural analogies: the ensemble
+has no spatial lattice, solvent coordinates, or node positions. Its exact
+link-level description is the independent-edge Fermi gas, and the hydrophobic
+and lower critical solution comparisons are qualitative.
+
+The weak negative matrix used here is not a sign reversal of the positive
+matrix: its magnitudes were chosen to keep the graph dense at positive
+temperature. This contrast therefore shows that the threshold and the degree
+distribution depend on the sign and magnitude of the interaction energies
+together, while the fixed edge laws and the degree law comparison at fixed
+mean degree do not. The chemical potentials remain negative and the species
+modularity is also negative at positive temperature; the latter is a smooth
+response of the partition space, not a transition.
+
+These statements also separate exact results of the ensemble from
+constructs based on one graph or on constrained ensembles. The case of independent edges and one species is the exponential random graph of
+Ref.~\cite{park2004}; the setting at finite \(N\) with arbitrary \(K\), where interactions are constant within each block, adds fixed composition, chemical potentials of each species, and
+exact degree laws. Entropy constructions based on degree sequences such as
+Refs.~\cite{raine2003,raine2006,bianconi2009} constrain the degrees and
+define different ensembles. The mapping of growing networks to a Bose gas in
+Ref.~\cite{bianconi2001} and the degree formulation based on the ground state in
+Ref.~\cite{minnhagen2007} address formation of networks without a characteristic degree scale. The
+nonequilibrium pictures based on least time and on tree selection in
+Refs.~\cite{hartonen2012,rinaldo1996} assign a different state space or an
+explicit dynamics. Such constructions become model extensions when their
+additional fields or update rules are specified. The topological percolation
+criterion used here is the criterion for inhomogeneous random graphs of
+Ref.~\cite{bollobas2007}, specialized to the exact block probabilities at finite \(N\).
+
+Several boundaries of the present treatment are clear from Fig.~\ref{fig:representation-probes}.
+The common scan used one finite system, a balanced composition, and a finite
+number of independent draws, with details in the caption; the other
+compositions and checks of system size are shown elsewhere. The path entropy
+rate was evaluated on the largest connected component, the partition
+enumeration covered partitions into two communities, and the spectral
+construction refers to one graph at a time. These are
+precise readouts of the model, and their convergence with \(N\),
+replicate count, or the number of communities would be separate numerical
+studies. The exact thermodynamic formulas contain no such restriction.
+
+The model itself can be extended by adding fields conjugate to degrees, by
+costs that depend on degrees, by a fluctuating composition, or by link weights that depend on time. Such changes leave the present factorization into independent edges with block constant interactions and call for the general methods of exponential families or at the saddle point of Ref.~\cite{park2004}. For the present ensemble, the baseline at finite \(N\) is exact and gives a controlled reference for approximations,
+diagnostics at finite size in empirical networks, and comparisons among
+network thermodynamic representations.
+
+\section*{Conclusions}
+
+I developed a thermodynamic description at finite \(N\) of a random graph with
+$K$ quenched node species and link energies specific to each species pair. At
+the node level, the construction is the graph counterpart of a multicomponent
+nonideal lattice gas: node counts fix the composition, occupied links carry
+the interaction energy, and temperature and chemical potentials are
+derivatives of one entropy. In the variables of edge occupation the same
+ensemble is an ideal Fermi gas on the possible links. The main results are
+exact. The partition function factorizes over blocks of species pairs; the
+entropy, energy, and chemical potentials obey the first law; the degree
+distribution of each species is a binomial convolution; and the microcanonical
+ensemble with a fixed number of edges obeys the hypergeometric law. Quenched
+species labels and an annealed composition with mixing entropy are distinct
+ensembles, as are the Gibbs ensemble with fluctuating edges and the ensemble
+with a fixed number of edges.
+
+The numerical tests support the same picture. The simulated degree
+distribution agrees with the hypergeometric law from the sparse to the dense
+regime. In the canonical ensemble the means and variances of each species
+agree with the finite-\(N\) formulas within their statistical uncertainty.
+Thermodynamic integration reproduces the entropy-energy curves, and the
+multitype branching equations reproduce the onset of a giant component.
+These checks separate the validity of the formalism from the values of the
+particular small system used to illustrate it.
+
+The sign of the pair energies separates two regimes. With positive energies,
+cooling lowers all edge probabilities and fragments an initially dense graph,
+because at high temperature the many ways to choose occupied links stabilize
+it. This is the opposite of ordinary gelation driven by attractive bonds and
+gives a minimal equilibrium picture of entropy driven association on heating,
+as in the hydrophobic effect or in solutions with a lower critical solution
+temperature. With all negative energies, the graph is dense at every positive
+temperature and its giant component remains whole; attraction alone does not
+produce the thinning transition. Beyond this contrast, the spectral,
+modularity, walk, and branching readouts each respond on their own state space
+and with their own field. They should therefore be used as complementary
+diagnostics, not as alternative definitions of the same entropy.
+
+The gas and solution analogies make the scope concrete. A node represents a
+labeled constituent, a link is an interaction bond, and the species
+populations are conserved particle numbers. In a mixture of molecules this is
+an associating solution; in a tissue or an ecological community it describes
+cell types or guilds linked by type dependent contacts; in a social network
+it describes groups with different affinities for forming ties. Quenched labels
+are appropriate when types are fixed before ties form, while the annealed
+ensemble describes recolorable memberships. The exact finite-\(N\) baseline
+offers a controlled reference for these interpretations and for mean field or
+thermodynamic limit approximations, including finite size anomalies in
+empirical networks.
+
+The accompanying Python module and command line tool reproduce every figure
+and numerical value from the explicit seeds and checks at finite \(N\).
+Natural extensions are fields conjugate to degrees, costs that depend on
+degrees, fluctuating composition, and edge weights that depend on time; these
+would break the factorization over independent edges and motivate the more
+general methods reviewed here. By supplying an exact baseline in closed form
+at finite \(N\), this work provides a reference point for assessing mean field
+approximations, identifying finite size effects in empirical network data, and
+extending network thermodynamics to dynamic topologies or topologies of higher
+order.
+
+\begin{sloppypar}
+\runin{Data and code availability}
+All scripts, data, and figure outputs are openly available at
+\url{https://github.com/EoVaPh/random-networks-thermodynamics}.
+
+\runin{Conflict of interest}
+The author declares no conflict of interest.
+\end{sloppypar}
+
+\section*{Appendix: checks by brute force at finite \(N\)}
+
+For a small two-species system I enumerated every simple graph.
+The enumerated partition function, Shannon entropy, average energy, and
+degree mass functions for each species agree with
+Eqs.~\eqref{eq:Z}--\eqref{eq:Sh} and \eqref{eq:pgf}--\eqref{eq:pmf} to
+machine precision. The example parameters and enumeration details are stored
+in the test suite. The derivative formula \eqref{eq:mu} was checked against
+a central finite difference of $F(T,\mathbf N)=\Phi/\beta$ with respect to
+$N_a$, and the discrete insertion formula \eqref{eq:mu-insertion} reproduces
+$F(\mathbf N+\mathbf e_a)-F(\mathbf N)$ exactly in the same enumeration. The
+hypergeometric law \eqref{eq:hypergeom} was checked by direct enumeration for
+an independent small system. These checks are included in the accompanying
+test suite and are independent of the Monte Carlo sampler.
+
+\bibliography{references}
+
+\end{document}

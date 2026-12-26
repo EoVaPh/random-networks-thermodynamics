@@ -1,0 +1,125 @@
+\documentclass[10pt]{article}
+\usepackage[paperwidth=11in,paperheight=8.5in,margin=0.5in]{geometry}
+\usepackage{graphicx,booktabs,amsmath}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{plain}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\pair}[2]{%
+  \noindent\begin{minipage}[t]{0.49\linewidth}\centering
+  \textbf{Positive energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=5.25in,keepaspectratio]{#1}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}\centering
+  \textbf{Negative energies}\\[2pt]
+  \includegraphics[width=\linewidth,height=5.25in,keepaspectratio]{#2}
+  \end{minipage}\par\vspace{2mm}}
+\begin{document}
+\begin{center}\LARGE Negative interaction energy counterparts of the figures\end{center}
+
+\noindent This companion repeats every figure for the weaker negative matrix
+$(\epsilon_{AA},\epsilon_{AB},\epsilon_{BB})=(-0.1,-0.3,-0.2)$ at the same
+$N$ and composition as the positive energy example. All scans use positive
+temperature. Because every interaction energy is negative,
+$p_{ab}>1/2$ for every $\beta>0$. The graph is therefore dense at every
+positive temperature and the giant fraction is one throughout; no
+percolation threshold occurs. At $\beta=1.25$, $N=6000$, and $1:1$, the
+negative matrix gives $S/N=2045.9107$, $U/N=-390.8258$, mean degrees
+$3371.0967$ and $3463.9671$, and annealed minimizer $x_*=0.33983$. Species
+modularity at $\beta=1.2$ is $-0.01966$. The fixed edge results and the
+degree law comparison at fixed mean degree are unchanged.
+
+\smallskip
+\noindent\begin{tabular}{lrr}\toprule
+Quantity (at the stated conditions) & Positive & Negative\\\midrule
+$S/N$, $\beta=1.25$, $N=6000$, $1:1$ & 16.3146 & 2045.9107\\
+$U/N$, $\beta=1.25$, $N=6000$, $1:1$ & 11.3731 & $-390.8258$\\
+mean degree $A$, $\beta=1.25$, $N=6000$, $1:1$ & 6.2536 & 3371.0967\\
+mean degree $B$, $\beta=1.25$, $N=6000$, $1:1$ & 2.1331 & 3463.9671\\
+annealed $x_*$, $\beta=1.25$, $N=6000$ & 1.0 (boundary) & 0.33983\\
+$Q_{\rm species}$, $\beta=1.2$, $N=6000$, $1:1$ & 0.2666 & $-0.01966$\\
+\bottomrule\end{tabular}
+
+\clearpage
+\section*{1. Model construction}
+\pair{figures/fig_model_schematic.pdf}{figures_negative/fig_model_schematic.pdf}
+The negative matrix has entries $-0.1,-0.3,-0.2$; the construction is otherwise unchanged.
+
+\clearpage
+\section*{2. Fixed edge validation}
+\pair{figures/fig1_fixed_edge_validation.pdf}{figures_negative/fig1_fixed_edge_validation.pdf}
+The uniform fixed edge ensemble depends only on $L$. Reversing the sign of the energy does not change the distribution; the two panels are identical.
+
+\clearpage
+\section*{3. Species degree distributions}
+\pair{figures/fig2_species_degree_distributions.pdf}{figures_negative/fig2_species_degree_distributions.pdf}
+At $N=6000$ and $\beta=1.25$ the negative matrix gives mean degrees
+$3371.0967$ and $3463.9671$ for species $A$ and $B$, with variances
+$1471.0676$ and $1462.3948$. The positive energy means are $6.2536$ and $2.1331$.
+
+\clearpage
+\section*{4. Entropy and energy}
+\pair{figures/fig3_entropy_energy.pdf}{figures_negative/fig3_entropy_energy.pdf}
+At $\beta=1.25$, $N=6000$, and $1:1$ the negative matrix has $S/N=2045.9107$ and $U/N=-390.8258$, compared with $16.3146$ and $11.3731$. The energy axis is in units of $10^3$.
+
+\clearpage
+\section*{5. Microstate collection}
+\pair{figures/fig4_example_networks.pdf}{figures_negative/fig4_example_networks.pdf}
+The same nine parameter combinations are shown for the negative matrix. The samples are dense and connected; at $\beta=0.25$, $N=202$, and $1:1$, the mean degree is $102.9$, compared with $34.6$.
+
+\clearpage
+\section*{6. Spectral validation}
+\pair{figures/fig5_spectral_thermodynamics.pdf}{figures_negative/fig5_spectral_thermodynamics.pdf}
+The finite graph spectral validation was recomputed with the negative matrix. The trace identities and the large $\beta_{\rm sp}$ behavior remain valid.
+
+\clearpage
+\section*{7. Modularity thermodynamics}
+\pair{figures/fig6_community_modularity.pdf}{figures_negative/fig6_community_modularity.pdf}
+At $\beta=1.2$ the species modularity is $-0.01966$, compared with $0.2666$ in the positive case. The small two community example reaches its heat capacity peak at $T=0.0047$.
+
+\clearpage
+\section*{8. Percolation threshold}
+\pair{figures/fig7_percolation.pdf}{figures_negative/fig7_percolation.pdf}
+With the weaker negative matrix all edge probabilities exceed one half at positive temperature. The branch solution gives a giant fraction of one for all three compositions throughout the scan. No percolation threshold occurs.
+
+\clearpage
+\section*{9. Cooling snapshots}
+\pair{figures/fig_percolation_snapshots.pdf}{figures_negative/fig_percolation_snapshots.pdf}
+The same positive temperatures as the positive energy figure are used. All five samples remain in one giant component; the mean degree rises only from $103.8$ to $112.4$.
+
+\clearpage
+\section*{10. Representation probes}
+\pair{figures/fig13_representation_probes.pdf}{figures_negative/fig13_representation_probes.pdf}
+At the same positive beta scan the giant fraction is one throughout, spectral entropy lies between $0.006906$ and $0.006908$, path entropy rate rises from $6.26$ to $6.41$, and species modularity falls from $-0.0077$ to $-0.0300$.
+
+\clearpage
+\section*{11. Chemical potentials}
+\pair{figures/fig8_chemical_potentials.pdf}{figures_negative/fig8_chemical_potentials.pdf}
+The insertion residuals are $0.3030$ for species $A$ and $0.3304$ for species $B$, compared with $7.71\times10^{-4}$ and $2.21\times10^{-4}$ in the positive energy case. Both chemical potentials remain negative at $\beta=1.25$.
+
+\clearpage
+\section*{12. Annealed composition}
+\pair{figures/fig9_annealed_composition.pdf}{figures_negative/fig9_annealed_composition.pdf}
+At $\beta=1.25$ the annealed minimizer is at $x_*=0.33983$ instead of the pure-$A$ boundary $x_*=1$; it moves from about $0.346$ to $0.339$ over the plotted scan.
+
+\clearpage
+\section*{13. Fixed edge and canonical degree laws}
+\pair{figures/fig10_ensemble_degree_laws.pdf}{figures_negative/fig10_ensemble_degree_laws.pdf}
+With the mean degree held at four, both the hypergeometric law and its binomial comparison are independent of the energy sign; the figures coincide.
+
+\clearpage
+\section*{14. Sparse Poisson limit}
+\pair{figures/fig11_sparse_poisson.pdf}{figures_negative/fig11_sparse_poisson.pdf}
+At $\beta=\ln N$ and $\epsilon_{ab}=-1$ the degree is near $N-1$. Plotted against the degree deficit $N-1-k$, its exact law is the same Poisson law that the positive energy degree obeys.
+
+\clearpage
+\section*{15. Finite size scaling}
+\pair{figures/fig12_finite_size_scaling.pdf}{figures_negative/fig12_finite_size_scaling.pdf}
+The entropy intercept is $0.3410425$; the magnitude $-U/N^2$ has intercept $0.0651445$. Both local slopes approach the quadratic exponent.
+
+\clearpage
+\section*{16. Representation map}
+\pair{figures/fig_representation_map.pdf}{figures_negative/fig_representation_map.pdf}
+The representation map contains no numerical energy and is unchanged.
+
+\end{document}
