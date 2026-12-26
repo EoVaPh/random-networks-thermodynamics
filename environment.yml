@@ -1,0 +1,10 @@
+name: random-networks-thermodynamics
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.9
+  - numpy=1.26.3
+  - scipy=1.13.1
+  - matplotlib=3.7.3
+  - networkx=3.2.1
+  - pip

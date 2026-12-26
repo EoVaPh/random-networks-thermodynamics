@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "network-thermodynamics"
+version = "0.2.0"
+description = "Exact finite-size thermodynamics and structural representations of multicomponent random networks"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "numpy==1.26.3",
+  "scipy==1.13.1",
+  "matplotlib==3.7.3",
+  "networkx==3.2.1",
+]
+
+[project.scripts]
+network-thermo = "thermo_cli:main"
+
+[tool.setuptools]
+py-modules = ["network_thermodynamics", "thermo_cli"]
